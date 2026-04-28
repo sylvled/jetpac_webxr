@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Jetpac WebXR minimal</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <style>body { margin: 0; overflow: hidden; }</style>
+</head>
+<body>
+<a-scene background="color: #222" embedded vr-mode-ui="enabled: true">
+
+  <!-- Joueur -->
+  <a-entity id="player" position="0 1.6 0">
+    <a-camera wasd-controls look-controls></a-camera>
+    <a-box position="0 -0.3 -0.5" depth="0.2" height="0.6" width="0.4" color="red"></a-box>
+  </a-entity>
+
+  <!-- Fusée -->
+  <a-cylinder position="0 0 -5" height="1" radius="0.5" color="silver"></a-cylinder>
+
+  <!-- Pièce -->
+  <a-box id="part" color="yellow" depth="0.3" height="0.3" width="0.3" position="1 0.15 -3"></a-box>
+
+  <!-- Baril -->
+  <a-cylinder id="fuel" color="orange" radius="0.15" height="0.3" position="-1 0.15 -4"></a-cylinder>
+
+  <!-- Sol -->
+  <a-plane rotation="-90 0 0" width="50" height="50" color="#444"></a-plane>
+
+  <!-- Lumière -->
+  <a-entity light="type: ambient; color: #BBB"></a-entity>
+
+</a-scene>
+
+<script>
+  const player = document.getElementById('player');
+  const part = document.getElementById('part');
+  const fuel = document.getElementById('fuel');
+  const rocketPos = new THREE.Vector3(0, 0, -5);
+  let carrying = null;
+
+  function distance(a, b) {
+    return a.distanceTo(b);
+  }
+
+  // Mise à jour tous les frames
+  AFRAME.scenes[0].addEventListener('tick', () => {
+    const playerPos = player.object3D.position;
+
+    if (!carrying) {
+      // Ramasser si proche pièce ou baril
+      if (distance(playerPos, part.object3D.position) < 0.5) {
+        carrying = part;
+        part.setAttribute('visible', false);
+      } else if (distance(playerPos, fuel.object3D.position) < 0.5) {
+        carrying = fuel;
+        fuel.setAttribute('visible', false);
+      }
+    } else {
+      // Déposer si proche fusée
+      if (distance(playerPos, rocketPos) < 1) {
+        carrying = null;
+        // On pourrait faire évoluer le jeu ici
+      }
+    }
+  });
+</script>
+</body>
+</html>
